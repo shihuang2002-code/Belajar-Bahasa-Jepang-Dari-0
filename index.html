@@ -1,0 +1,326 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nihongo Master - Level 3</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @font-face {
+            font-family: 'KanjiStrokeOrders';
+            src: url('https://cdn.jsdelivr.net/gh/mnhk/kanjistrokeorders@master/KanjiStrokeOrders_v4.0.0.ttf') format('truetype');
+            font-weight: normal; font-style: normal; font-display: swap;
+        }
+        .font-stroke { font-family: 'KanjiStrokeOrders', 'Noto Sans JP', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-white">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useCallback, useEffect } = React;
+
+        // --- 🗄️ THE DATA ARCHITECTURE (LEVEL 3 EXPANSION) ---
+        const LEARNING_DATA = {
+            Hiragana: {
+                Seion: [
+                    { f: "あ", b: "a" }, { f: "い", b: "i" }, { f: "う", b: "u" }, { f: "え", b: "e" }, { f: "お", b: "o" },
+                    { f: "か", b: "ka" }, { f: "き", b: "ki" }, { f: "く", b: "ku" }, { f: "け", b: "ke" }, { f: "こ", b: "ko" },
+                    { f: "さ", b: "sa" }, { f: "し", b: "shi" }, { f: "す", b: "su" }, { f: "せ", b: "se" }, { f: "そ", b: "so" },
+                    { f: "た", b: "ta" }, { f: "ち", b: "chi" }, { f: "つ", b: "tsu" }, { f: "て", b: "te" }, { f: "と", b: "to" },
+                    { f: "な", b: "na" }, { f: "に", b: "ni" }, { f: "ぬ", b: "nu" }, { f: "ね", b: "ne" }, { f: "の", b: "no" },
+                    { f: "は", b: "ha" }, { f: "ひ", b: "hi" }, { f: "ふ", b: "fu" }, { f: "へ", b: "he" }, { f: "ほ", b: "ho" },
+                    { f: "ま", b: "ma" }, { f: "み", b: "mi" }, { f: "む", b: "mu" }, { f: "め", b: "me" }, { f: "も", b: "mo" },
+                    { f: "や", b: "ya" }, { f: "ゆ", b: "yu" }, { f: "よ", b: "yo" },
+                    { f: "ら", b: "ra" }, { f: "り", b: "ri" }, { f: "る", b: "ru" }, { f: "れ", b: "re" }, { f: "ろ", b: "ro" },
+                    { f: "わ", b: "wa" }, { f: "を", b: "wo" }, { f: "ん", b: "n" }
+                ],
+                Dakuon: [
+                    { f: "が", b: "ga" }, { f: "ぎ", b: "gi" }, { f: "ぐ", b: "gu" }, { f: "げ", b: "ge" }, { f: "ご", b: "go" },
+                    { f: "ざ", b: "za" }, { f: "じ", b: "ji" }, { f: "ず", b: "zu" }, { f: "ぜ", b: "ze" }, { f: "ぞ", b: "zo" },
+                    { f: "だ", b: "da" }, { f: "ぢ", b: "ji" }, { f: "づ", b: "zu" }, { f: "で", b: "de" }, { f: "ど", b: "do" },
+                    { f: "ば", b: "ba" }, { f: "び", b: "bi" }, { f: "ぶ", b: "bu" }, { f: "べ", b: "be" }, { f: "ぼ", b: "bo" },
+                    { f: "ぱ", b: "pa" }, { f: "ぴ", b: "pi" }, { f: "ぷ", b: "pu" }, { f: "ぺ", b: "pe" }, { f: "ぽ", b: "po" }
+                ],
+                Yoon: [
+                    { f: "きゃ", b: "kya" }, { f: "きゅ", b: "kyu" }, { f: "きょ", b: "kyo" },
+                    { f: "ぎゃ", b: "gya" }, { f: "ぎゅ", b: "gyu" }, { f: "ぎょ", b: "gyo" },
+                    { f: "しゃ", b: "sha" }, { f: "しゅ", b: "shu" }, { f: "しょ", b: "sho" },
+                    { f: "じゃ", b: "ja" }, { f: "じゅ", b: "ju" }, { f: "じょ", b: "jo" },
+                    { f: "ちゃ", b: "cha" }, { f: "ちゅ", b: "chu" }, { f: "ちょ", b: "cho" },
+                    { f: "にゃ", b: "nya" }, { f: "にゅ", b: "nyu" }, { f: "にょ", b: "nyo" },
+                    { f: "ひゃ", b: "hya" }, { f: "ひゅ", b: "hyu" }, { f: "ひょ", b: "hyo" },
+                    { f: "びゃ", b: "bya" }, { f: "びゅ", b: "byu" }, { f: "びょ", b: "byo" },
+                    { f: "ぴゃ", b: "pya" }, { f: "ぴゅ", b: "pyu" }, { f: "ぴょ", b: "pyo" },
+                    { f: "みゃ", b: "mya" }, { f: "みゅ", b: "myu" }, { f: "みょ", b: "myo" },
+                    { f: "りゃ", b: "rya" }, { f: "りゅ", b: "ryu" }, { f: "りょ", b: "ryo" }
+                ]
+            },
+            Katakana: {
+                Seion: [
+                    { f: "ア", b: "a" }, { f: "イ", b: "i" }, { f: "ウ", b: "u" }, { f: "エ", b: "e" }, { f: "オ", b: "o" },
+                    { f: "カ", b: "ka" }, { f: "キ", b: "ki" }, { f: "ク", b: "ku" }, { f: "ケ", b: "ke" }, { f: "コ", b: "ko" },
+                    { f: "サ", b: "sa" }, { f: "シ", b: "shi" }, { f: "ス", b: "su" }, { f: "セ", b: "se" }, { f: "ソ", b: "so" },
+                    { f: "タ", b: "ta" }, { f: "チ", b: "chi" }, { f: "ツ", b: "tsu" }, { f: "テ", b: "te" }, { f: "ト", b: "to" },
+                    { f: "ナ", b: "na" }, { f: "ニ", b: "ni" }, { f: "ヌ", b: "nu" }, { f: "ネ", b: "ne" }, { f: "ノ", b: "no" },
+                    { f: "ハ", b: "ha" }, { f: "ヒ", b: "hi" }, { f: "フ", b: "fu" }, { f: "ヘ", b: "he" }, { f: "ホ", b: "ho" },
+                    { f: "マ", b: "ma" }, { f: "ミ", b: "mi" }, { f: "ム", b: "mu" }, { f: "メ", b: "me" }, { f: "モ", b: "mo" },
+                    { f: "ヤ", b: "ya" }, { f: "ユ", b: "yu" }, { f: "ヨ", b: "yo" },
+                    { f: "ラ", b: "ra" }, { f: "リ", b: "ri" }, { f: "ル", b: "ru" }, { f: "レ", b: "re" }, { f: "ロ", b: "ro" },
+                    { f: "ワ", b: "wa" }, { f: "ヲ", b: "wo" }, { f: "ン", b: "n" }
+                ],
+                Dakuon: [
+                    { f: "ガ", b: "ga" }, { f: "ギ", b: "gi" }, { f: "グ", b: "gu" }, { f: "ゲ", b: "ge" }, { f: "ゴ", b: "go" },
+                    { f: "ザ", b: "za" }, { f: "ジ", b: "ji" }, { f: "ズ", b: "zu" }, { f: "ゼ", b: "ze" }, { f: "ゾ", b: "zo" },
+                    { f: "ダ", b: "da" }, { f: "ヂ", b: "ji" }, { f: "ヅ", b: "zu" }, { f: "デ", b: "de" }, { f: "ド", b: "do" },
+                    { f: "バ", b: "ba" }, { f: "ビ", b: "bi" }, { f: "ブ", b: "bu" }, { f: "ベ", b: "be" }, { f: "ボ", b: "bo" },
+                    { f: "パ", b: "pa" }, { f: "ピ", b: "pi" }, { f: "プ", b: "pu" }, { f: "ペ", b: "pe" }, { f: "ポ", b: "po" }
+                ]
+            },
+            Kanji: {
+                "N5 Dasar": [
+                    { f: "一", b: "Satu", onyomi: "イチ (ichi)", kunyomi: "ひと-つ (hito-tsu)", mnemonic: "Satu garis melambangkan angka satu." },
+                    { f: "二", b: "Dua", onyomi: "ニ (ni)", kunyomi: "ふた-つ (futa-tsu)", mnemonic: "Dua garis melambangkan angka dua." },
+                    { f: "三", b: "Tiga", onyomi: "サン (san)", kunyomi: "みっ-つ (mit-tsu)", mnemonic: "Tiga garis melambangkan angka tiga." },
+                    { f: "日", b: "Matahari", onyomi: "ニチ (nichi)", kunyomi: "ひ (hi)", mnemonic: "Jendela persegi yang dilalui sinar matahari." },
+                    { f: "月", b: "Bulan", onyomi: "ゲツ (getsu)", kunyomi: "つき (tsuki)", mnemonic: "Bulan sabit dengan awan di depannya." },
+                    { f: "木", b: "Pohon", onyomi: "モク (moku)", kunyomi: "き (ki)", mnemonic: "Dahan membentang ke samping, akar ke bawah." },
+                    { f: "水", b: "Air", onyomi: "スイ (sui)", kunyomi: "みず (mizu)", mnemonic: "Arus air di tengah, percikan di samping." },
+                    { f: "火", b: "Api", onyomi: "カ (ka)", kunyomi: "ひ (hi)", mnemonic: "Tumpukan kayu unggun yang menyala." },
+                    { f: "山", b: "Gunung", onyomi: "サン (san)", kunyomi: "やま (yama)", mnemonic: "Tiga puncak gunung." },
+                    { f: "川", b: "Sungai", onyomi: "セン (sen)", kunyomi: "かわ (kawa)", mnemonic: "Aliran sungai dari atas ke bawah." }
+                ]
+            },
+            Kotoba: { // KOSA KATA
+                "Salam (Aisatsu)": [
+                    { f: "おはよう", sub: "Ohayou", b: "Selamat Pagi" },
+                    { f: "こんにちは", sub: "Konnichiwa", b: "Selamat Siang" },
+                    { f: "こんばんは", sub: "Konbanwa", b: "Selamat Malam" },
+                    { f: "ありがとう", sub: "Arigatou", b: "Terima Kasih" },
+                    { f: "すみません", sub: "Sumimasen", b: "Maaf / Permisi" },
+                    { f: "さようなら", sub: "Sayounara", b: "Selamat Tinggal" }
+                ],
+                "Angka 1-10": [
+                    { f: "いち", sub: "Ichi", b: "Satu" },
+                    { f: "に", sub: "Ni", b: "Dua" },
+                    { f: "さん", sub: "San", b: "Tiga" },
+                    { f: "よん", sub: "Yon", b: "Empat" },
+                    { f: "ご", sub: "Go", b: "Lima" },
+                    { f: "ろく", sub: "Roku", b: "Enam" },
+                    { f: "なな", sub: "Nana", b: "Tujuh" },
+                    { f: "はち", sub: "Hachi", b: "Delapan" },
+                    { f: "きゅう", sub: "Kyuu", b: "Sembilan" },
+                    { f: "じゅう", sub: "Juu", b: "Sepuluh" }
+                ]
+            },
+            Kaiwa: { // PERCAKAPAN
+                "Perkenalan Diri": [
+                    { f: "はじめまして", sub: "Hajimemashite", b: "Salam Kenal" },
+                    { f: "わたし は 〇〇 です", sub: "Watashi wa [Nama] desu", b: "Saya adalah [Nama]" },
+                    { f: "よろしく おねがいします", sub: "Yoroshiku onegaishimasu", b: "Mohon bantuannya" },
+                    { f: "おげんき ですか", sub: "Ogenki desu ka", b: "Apa kabar?" },
+                    { f: "はい、げんき です", sub: "Hai, genki desu", b: "Ya, saya sehat" }
+                ]
+            }
+        };
+
+        const getFlatCategory = (alphabet, category) => {
+            if (category === "Semua") {
+                let all = [];
+                Object.keys(LEARNING_DATA[alphabet]).forEach(key => {
+                    all = [...all, ...LEARNING_DATA[alphabet][key]];
+                });
+                return all;
+            }
+            return LEARNING_DATA[alphabet][category] || [];
+        };
+
+        // --- 🔊 NATIVE AUDIO ENGINE ---
+        const playAudio = (text) => {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ja-JP'; 
+                utterance.rate = 0.85; 
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Perangkat ini tidak mendukung fitur Suara.");
+            }
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState('menu'); 
+            const [examMode, setExamMode] = useState(null); 
+            const [activeAlphabet, setActiveAlphabet] = useState('Hiragana');
+            const [activeTab, setActiveTab] = useState('Seion');
+            const [selectedCategory, setSelectedCategory] = useState(null);
+            const [selectedKanji, setSelectedKanji] = useState(null);
+            const [showGuide, setShowGuide] = useState(false); // Panduan Pemula
+            
+            const [guideCharIndex, setGuideCharIndex] = useState(0);
+            const guideList = LEARNING_DATA[activeAlphabet]?.[activeTab] || LEARNING_DATA['Hiragana']['Seion'];
+
+            const [fcQuestions, setFcQuestions] = useState([]);
+            const [fcIndex, setFcIndex] = useState(0);
+            const [fcScore, setFcScore] = useState(0);
+            const [fcSelectedAnswer, setFcSelectedAnswer] = useState(null);
+            const [fcIsAnswered, setFcIsAnswered] = useState(false);
+
+            const [formQuestions, setFormQuestions] = useState([]);
+            const [formAnswers, setFormAnswers] = useState({});
+            const [formScore, setFormScore] = useState(0);
+
+            const handleAlphabetChange = (type) => {
+                setActiveAlphabet(type);
+                const firstTab = Object.keys(LEARNING_DATA[type])[0];
+                setActiveTab(firstTab);
+            };
+
+            // --- 🧠 EXAM LOGIC ---
+            const generateFlashcardQuiz = useCallback((alphabet, categoryName) => {
+                const dataset = getFlatCategory(alphabet, categoryName);
+                if(dataset.length === 0) return alert("Data tidak ditemukan");
+                
+                const quizSize = 10; 
+                let newQuestions = [];
+                const shuffledData = [...dataset].sort(() => 0.5 - Math.random()).slice(0, Math.min(quizSize, dataset.length));
+
+                shuffledData.forEach((item) => {
+                    let options = [item.b]; 
+                    while(options.length < 4) {
+                        const randomWrong = dataset[Math.floor(Math.random() * dataset.length)].b;
+                        if(!options.includes(randomWrong)) options.push(randomWrong);
+                    }
+                    options = options.sort(() => 0.5 - Math.random());
+                    // Tambahkan properti `sub` (Romaji) ke dalam question object untuk hint
+                    newQuestions.push({ question: item.f, sub: item.sub, answer: item.b, options: options });
+                });
+
+                setFcQuestions(newQuestions);
+                setFcScore(0);
+                setFcIndex(0);
+                setFcSelectedAnswer(null);
+                setFcIsAnswered(false);
+                setActiveAlphabet(alphabet);
+                setSelectedCategory(categoryName);
+                setGameState('flashcard-playing');
+            }, []);
+
+            const handleFcAnswer = (option) => {
+                if (fcIsAnswered) return;
+                setFcSelectedAnswer(option);
+                setFcIsAnswered(true);
+                
+                const isCorrect = option === fcQuestions[fcIndex].answer;
+                if (isCorrect) setFcScore(prev => prev + 1);
+                
+                playAudio(fcQuestions[fcIndex].question);
+
+                setTimeout(() => {
+                    if (fcIndex + 1 < fcQuestions.length) {
+                        setFcIndex(prev => prev + 1);
+                        setFcSelectedAnswer(null);
+                        setFcIsAnswered(false);
+                    } else {
+                        setGameState('flashcard-result');
+                    }
+                }, 1500);
+            };
+
+            const generateFormExam = useCallback((alphabet, categoryName) => {
+                const dataset = getFlatCategory(alphabet, categoryName);
+                if(dataset.length === 0) return alert("Data tidak ditemukan");
+
+                const examSize = alphabet === 'Kotoba' || alphabet === 'Kaiwa' ? 10 : 43; // Kosa kata tesnya dikit aja
+                const actualSize = Math.min(examSize, dataset.length);
+                let newQuestions = [];
+                const shuffledData = [...dataset].sort(() => 0.5 - Math.random()).slice(0, actualSize);
+
+                shuffledData.forEach((item) => {
+                    let options = [item.b]; 
+                    while(options.length < 5) {
+                        const randomWrong = dataset[Math.floor(Math.random() * dataset.length)].b;
+                        if(!options.includes(randomWrong)) options.push(randomWrong);
+                    }
+                    options = options.sort(() => 0.5 - Math.random());
+                    newQuestions.push({ id: crypto.randomUUID(), question: item.f, answer: item.b, options: options });
+                });
+
+                setFormQuestions(newQuestions);
+                setFormAnswers({});
+                setFormScore(0);
+                setActiveAlphabet(alphabet);
+                setSelectedCategory(categoryName);
+                setGameState('form-playing');
+                window.scrollTo(0, 0);
+            }, []);
+
+            const handleFormSelect = (qIndex, option) => { setFormAnswers(prev => ({ ...prev, [qIndex]: option })); };
+
+            const submitFormExam = () => {
+                if (Object.keys(formAnswers).length < formQuestions.length) {
+                    if(!window.confirm("Ada soal yang belum dijawab! Yakin mau kumpul?")) return;
+                }
+                let correctCount = 0;
+                formQuestions.forEach((q, index) => { if (formAnswers[index] === q.answer) correctCount++; });
+                setFormScore(correctCount * 10);
+                setGameState('form-result');
+                window.scrollTo(0, 0);
+            };
+
+            // --- UI WRAPPERS ---
+            const PremiumBackground = ({ children }) => (
+                <div className="relative min-h-screen overflow-x-hidden selection:bg-indigo-500/30">
+                    <div className="fixed top-[-10%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/10 blur-[150px] rounded-full pointer-events-none"></div>
+                    <div className="fixed bottom-[-10%] right-[-10%] w-[60%] h-[60%] bg-purple-600/10 blur-[150px] rounded-full pointer-events-none"></div>
+                    <div className="relative z-10 flex flex-col items-center p-4 md:p-6 min-h-screen w-full max-w-2xl mx-auto">
+                        {children}
+                    </div>
+                </div>
+            );
+
+            // =======================================================================
+            // UI SCREENS
+            // =======================================================================
+
+            if (gameState === 'menu') {
+                return (
+                <PremiumBackground>
+                    {/* Modal Panduan Pemula */}
+                    {showGuide && (
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-sm animate-in fade-in">
+                            <div className="bg-slate-900 border border-white/10 rounded-3xl w-full max-w-md p-6 md:p-8 shadow-2xl">
+                                <h2 className="text-2xl font-black mb-4 text-indigo-400"><i className="fa-solid fa-map-location-dot"></i> Cara Belajar</h2>
+                                <ol className="space-y-4 text-sm text-slate-300">
+                                    <li className="flex gap-3"><span className="bg-slate-800 w-6 h-6 rounded-full flex items-center justify-center font-bold text-white shrink-0">1</span> Mulai dari <b>Pustaka Huruf</b>. Buka tab Hiragana, dengarkan suaranya, dan hafal bentuknya.</li>
+                                    <li className="flex gap-3"><span className="bg-slate-800 w-6 h-6 rounded-full flex items-center justify-center font-bold text-white shrink-0">2</span> Jika kesulitan mengingat bentuk, buka <b>Urutan Garis</b> untuk melihat cara menulisnya.</li>
+                                    <li className="flex gap-3"><span className="bg-slate-800 w-6 h-6 rounded-full flex items-center justify-center font-bold text-white shrink-0">3</span> Latih memori dengan <b>Ujian Arcade</b>. Usahakan menjawab di bawah 3 detik per soal!</li>
+                                    <li className="flex gap-3"><span className="bg-slate-800 w-6 h-6 rounded-full flex items-center justify-center font-bold text-white shrink-0">4</span> Jika sudah lancar membaca huruf, masuk ke <b>Kotoba & Kaiwa</b> (Kosa Kata & Percakapan Dasar).</li>
+                                </ol>
+                                <button onClick={() => setShowGuide(false)} className="w-full mt-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg transition-all">Paham, Ayo Mulai!</button>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="flex-1 flex flex-col items-center justify-center w-full mt-4 md:mt-8">
+                        <div className="flex gap-4 mb-6 md:mb-8">
+                            <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg transform -rotate-6">
+                                <span className="text-3xl font-black te
